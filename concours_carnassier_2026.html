@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concours Carnassier 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a; --accent: #38bdf8; --bg: #f1f5f9;
+            --card: #ffffff; --text: #1e293b; --text-light: #64748b; --gold: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+        
+        header { 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white; padding: 4rem 1rem 10rem; text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+            position: relative; z-index: 1;
+        }
+        header h1 { 
+            font-family: 'Bungee', cursive; font-size: clamp(1.8rem, 8vw, 3.5rem); 
+            text-shadow: 3px 3px 0px var(--accent); position: relative; z-index: 100;
+        }
+
+        main { max-width: 900px; margin: -5rem auto 0; padding: 0 1rem; position: relative; z-index: 10; }
+
+        /* Stats */
+        .stats-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 30px; }
+        @media (min-width: 600px) { .stats-bar { grid-template-columns: repeat(4, 1fr); } }
+        .stat { background: white; padding: 15px; border-radius: 20px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .stat .val { font-weight: 900; font-size: 1.2rem; color: var(--primary); display: block; }
+        .stat .lbl { font-size: 0.6rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; margin-top: 4px; display: block; }
+        .stat.leader-box { border: 2px solid var(--gold); background: #fffdf5; }
+
+        /* Records & Lieux */
+        .grid-info { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 25px; }
+        @media (min-width: 768px) { .grid-info { grid-template-columns: 2fr 1fr; } }
+
+        .records-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+        .rec-item { background: white; padding: 10px; border-radius: 15px; display: flex; align-items: center; gap: 8px; border-left: 4px solid var(--gold); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .rec-item .emoji { font-size: 1.2rem; }
+        .rec-item .sp-name { font-size: 0.6rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; }
+        .rec-item .winner { font-size: 0.8rem; font-weight: 900; }
+
+        .locations-box { background: white; padding: 15px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .loc-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; font-weight: 600; }
+        .loc-count { color: var(--accent); font-weight: 900; }
+
+        .chart-box { background: white; padding: 15px; border-radius: 25px; margin-bottom: 25px; box-shadow: 0 10px 15px rgba(0,0,0,0.05); }
+        .sec-title { font-weight: 900; font-size: 1rem; margin: 25px 0 12px; text-transform: uppercase; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .sec-title::after { content: ""; flex: 1; height: 2px; background: #e2e8f0; }
+
+        /* Formulaire */
+        .form-box { background: var(--primary); padding: 20px; border-radius: 25px; color: white; margin-bottom: 30px; }
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 600px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
+        select, input { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #1e293b; color: var(--accent); font-weight: 700; outline: none; }
+        .btn-add { width: 100%; margin-top: 15px; background: var(--accent); color: var(--primary); border: none; padding: 15px; border-radius: 15px; font-weight: 900; cursor: pointer; text-transform: uppercase; }
+
+        /* Liste */
+        .catch-card { background: white; padding: 12px; border-radius: 18px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; background: #f1f5f9; }
+        .badge-gold { background: var(--gold); color: white; }
+        .badge-loc { background: #fee2e2; color: #b91c1c; }
+        .btn-del { color: #cbd5e1; background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 5px; }
+    </style>
+</head>
+<body>
+
+<header><h1>CONCOURS 2026</h1></header>
+
+<main>
+    <div class="stats-bar">
+        <div class="stat"><span class="val" id="sTot">0</span><span class="lbl">Poissons</span></div>
+        <div class="stat leader-box">
+            <span class="val" id="sLead">—</span>
+            <span class="lbl" id="sLeadScore">Leader (0 cm)</span>
+        </div>
+        <div class="stat"><span class="val" id="sBestMonth">—</span><span class="lbl">Meilleur Mois</span></div>
+        <div class="stat"><span class="val" id="sSess">0</span><span class="lbl">Sorties</span></div>
+    </div>
+
+    <div class="grid-info">
+        <div>
+            <div class="sec-title">Records par espèce 👑</div>
+            <div class="records-grid" id="recordsGrid"></div>
+        </div>
+        <div>
+            <div class="sec-title">Top Lieux 📍</div>
+            <div class="locations-box" id="locationsList"></div>
+        </div>
+    </div>
+
+    <div class="sec-title">Prises par pêcheur</div>
+    <div class="chart-box">
+        <div style="height:300px;"><canvas id="mainChart"></canvas></div>
+    </div>
+
+    <div class="sec-title">Ajouter une capture</div>
+    <div class="form-box">
+        <div class="form-grid">
+            <select id="fA"><option value="">Qui ?</option><option>Jules</option><option>Salvatore</option><option>Paolo</option></select>
+            <select id="fSp"><option value="">Espèce...</option><option>Brochet</option><option>Perche</option><option>Sandre</option><option>Silure</option><option>Chevesne</option></select>
+            <input type="number" id="fL" placeholder="Taille (cm)">
+            <input type="text" id="fLoc" placeholder="Lieu (ex: Lac, Canal...)">
+            <input type="date" id="fD">
+        </div>
+        <button class="btn-add" onclick="addCatch()">⚓ Enregistrer la prise</button>
+    </div>
+
+    <div class="sec-title">Historique</div>
+    <div id="grid"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+    const SP_EMOJI = {Brochet:'🐟', Perche:'🐠', Sandre:'🐡', Silure:'🦈', Chevesne:'🐟'};
+    const SP_LIST = ['Brochet', 'Perche', 'Sandre', 'Silure', 'Chevesne'];
+    const SP_COLORS = {Brochet:'#10b981', Perche:'#f59e0b', Sandre:'#84cc16', Silure:'#475569', Chevesne:'#0ea5e9'};
+    const A_CLR = {Jules:'#10b981', Salvatore:'#6366f1', Paolo:'#f59e0b'};
+    const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    
+    let catches = JSON.parse(localStorage.getItem('peche2026_data') || '[]');
+    let chart = null;
+
+    document.getElementById('fD').value = new Date().toISOString().split('T')[0];
+
+    function addCatch() {
+        const a = document.getElementById('fA').value;
+        const sp = document.getElementById('fSp').value;
+        const len = parseFloat(document.getElementById('fL').value) || 0;
+        const loc = document.getElementById('fLoc').value || "Inconnu";
+        const d = document.getElementById('fD').value;
+
+        if(!a || !sp || !d) { alert('Remplis au moins le nom et le poisson !'); return; }
+
+        catches.unshift({ id: Date.now(), angler: a, species: sp, length: len, location: loc, date: d });
+        localStorage.setItem('peche2026_data', JSON.stringify(catches));
+        
+        document.getElementById('fL').value = "";
+        document.getElementById('fLoc').value = "";
+        render();
+    }
+
+    function deleteCatch(id) {
+        if(confirm('Supprimer cette prise ?')) {
+            catches = catches.filter(c => c.id !== id);
+            localStorage.setItem('peche2026_data', JSON.stringify(catches));
+            render();
+        }
+    }
+
+    function render() {
+        const names = ['Jules', 'Salvatore', 'Paolo'];
+        const records = {};
+        const monthsCount = {};
+        const locsCount = {};
+        const scoreByAngler = { Jules: 0, Salvatore: 0, Paolo: 0 };
+
+        catches.forEach(c => {
+            // Leader Score (Total CM)
+            if(scoreByAngler.hasOwnProperty(c.angler)) scoreByAngler[c.angler] += (c.length || 0);
+            
+            // Records par espèce
+            if(c.length > 0) {
+                if(!records[c.species] || c.length > records[c.species].val) {
+                    records[c.species] = { val: c.length, angler: c.angler };
+                }
+            }
+            // Compte des Mois
+            const m = new Date(c.date).getMonth();
+            monthsCount[m] = (monthsCount[m] || 0) + 1;
+            
+            // Compte des Lieux
+            locsCount[c.location] = (locsCount[c.location] || 0) + 1;
+        });
+
+        // Calcul Leader
+        let leaderName = "—", leaderScore = 0;
+        names.forEach(n => {
+            if(scoreByAngler[n] > leaderScore) {
+                leaderScore = scoreByAngler[n];
+                leaderName = n;
+            }
+        });
+
+        // UI Stats
+        document.getElementById('sTot').textContent = catches.length;
+        document.getElementById('sLead').textContent = leaderName;
+        document.getElementById('sLeadScore').textContent = `Leader (${leaderScore} cm)`;
+        
+        const bestM = Object.keys(monthsCount).length > 0 ? Object.keys(monthsCount).reduce((a, b) => monthsCount[a] > monthsCount[b] ? a : b) : -1;
+        document.getElementById('sBestMonth').textContent = bestM !== -1 ? MONTHS[bestM] : '—';
+        document.getElementById('sSess').textContent = [...new Set(catches.map(c => c.date))].length;
+
+        // Top Lieux
+        const topLocs = Object.entries(locsCount).sort((a,b) => b[1]-a[1]).slice(0,5);
+        document.getElementById('locationsList').innerHTML = topLocs.map(([loc, count]) => `
+            <div class="loc-item"><span>📍 ${loc}</span><span class="loc-count">${count}</span></div>
+        `).join('') || "Aucun lieu";
+
+        // Records
+        document.getElementById('recordsGrid').innerHTML = SP_LIST.map(sp => {
+            const r = records[sp];
+            return `
+                <div class="rec-item">
+                    <span class="emoji">${SP_EMOJI[sp]}</span>
+                    <div class="txt">
+                        <div class="sp-name">${sp}</div>
+                        <div class="winner">${r ? `${r.angler} <span style="color:var(--gold)">${r.val}cm</span>` : '—'}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // Liste historique
+        document.getElementById('grid').innerHTML = catches.map(c => {
+            const isRec = c.length > 0 && records[c.species] && c.length === records[c.species].val;
+            return `
+            <div class="catch-card">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:1.5rem;">${SP_EMOJI[c.species]}</span>
+                    <div>
+                        <div style="font-weight:900; font-size:0.85rem;">${c.species}</div>
+                        <div style="display:flex; gap:5px; margin-top:2px; flex-wrap:wrap;">
+                            <span class="badge" style="color:${A_CLR[c.angler]}">${c.angler}</span>
+                            ${c.length ? `<span class="badge ${isRec ? 'badge-gold' : ''}">${isRec?'🏆 ':''}${c.length}cm</span>` : ''}
+                            <span class="badge badge-loc">📍 ${c.location}</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-del" onclick="deleteCatch(${c.id})">✕</button>
+            </div>
+        `}).join('');
+
+        updateChart(names);
+    }
+
+    function updateChart(names) {
+        if(chart) chart.destroy();
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        const datasets = SP_LIST.map(sp => ({
+            label: sp,
+            data: names.map(n => catches.filter(c => c.angler === n && c.species === sp).length),
+            backgroundColor: SP_COLORS[sp], borderRadius: 5
+        }));
+        chart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: names, datasets: datasets },
+            options: { 
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { weight: 'bold' } } } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    }
+
+    render();
+</script>
+</body>
+</html>
